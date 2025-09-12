@@ -2,9 +2,11 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("../config/mydb");
+const { OAuth2Client } = require("google-auth-library");
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // ✅ Register
 router.post("/register", async (req, res) => {
@@ -77,6 +79,40 @@ router.post("/login", async (req, res) => {
   } catch (err) {
     console.error("Login error:", err.stack);
     res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+// ✅ Google Login
+router.post("/google-login", async (req, res) => {
+  const { token } = req.body;
+
+  try {
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const email = payload?.email;
+
+    // Only allow certain admin emails
+    const allowedAdmins = ["admin@example.com"]; // replace with your admin emails
+    if (!email || !allowedAdmins.includes(email)) {
+      return res.status(403).json({ message: "Not authorized as admin" });
+    }
+
+    const user = {
+      email,
+      name: payload?.name,
+      role: "admin",
+    };
+
+    const jwtToken = jwt.sign(user, JWT_SECRET, { expiresIn: "1d" });
+
+    res.json({ token: jwtToken, user });
+  } catch (err) {
+    console.error("Google login error:", err);
+    res.status(400).json({ message: "Google login failed" });
   }
 });
 
