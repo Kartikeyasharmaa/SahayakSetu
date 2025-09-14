@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import api from "@/lib/api";
 import Header from "@/components/Header";
+import LiveMap from "@/components/LiveMap"; // Import new component
 
 type Report = {
   id: number;
@@ -23,7 +24,7 @@ type Worker = {
   availability: boolean;
 };
 
-const AdminDashboard = () => {
+const AdminDashboard: React.FC = () => {
   const [reports, setReports] = useState<Report[]>([]);
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [selectedWorkerId, setSelectedWorkerId] = useState<number | null>(null);
@@ -139,7 +140,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto bg-white/90 backdrop-blur-lg p-4 rounded-2xl shadow-xl border border-gray-300">
+            <div className="overflow-x-auto bg-white/90 backdrop-blur-lg p-4 rounded-2xl shadow-xl border border-gray-300 mb-8">
               <table className="w-full table-auto text-sm md:text-base">
                 <thead className="bg-purple-600 text-white">
                   <tr>
@@ -175,7 +176,7 @@ const AdminDashboard = () => {
                               ? "bg-orange-500"
                               : report.urgency === "Moderate"
                               ? "bg-yellow-500"
-                              : "bg-green-500" // Normal or undefined
+                              : "bg-green-500"
                           }`}
                         >
                           {report.urgency || "Normal"}
@@ -219,6 +220,9 @@ const AdminDashboard = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Live Map */}
+            <LiveMap reports={reports} />
 
             {/* Modal */}
             {showModal && (
