@@ -64,3 +64,4 @@ const LiveMap: React.FC<LiveMapProps> = ({ reports }) => {
 };
 
 export default LiveMap;
+
